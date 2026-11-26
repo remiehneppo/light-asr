@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "light-asr"
+version = "0.1.0"
+description = "Hardware-aware 8M Vietnamese Streaming ASR (Stateful Gated-Branchformer SC-CTC) for Rockchip RV1106 & x86"
+readme = "docs/asr_v3.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.7.0",
+    "torchaudio>=2.7.0",
+    "numpy>=1.26.0,<2.3.0",
+    "scipy>=1.13.0",
+    "pyyaml>=6.0.1",
+    "sentencepiece>=0.2.0",
+    "transformers>=4.48.0",
+    "accelerate>=1.0.0",
+    "onnx>=1.17.0",
+    "onnxruntime>=1.20.0",
+    "onnxscript>=0.2.0",
+    "jiwer>=3.0.4",
+    "tqdm>=4.66.0",
+    "soundfile>=0.12.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+kenlm = [
+    "kenlm>=0.2.0",
+]
+faster-whisper = [
+    "faster-whisper>=1.1.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/light_asr"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchaudio = { index = "pytorch-cu128" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

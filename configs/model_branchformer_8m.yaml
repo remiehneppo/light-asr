@@ -1,0 +1,65 @@
+model:
+  name: "light_asr_branchformer_8m"
+  n_mels: 80
+  vocab_size: 256  # BPE-256 (0=<blank>, 1=<unk>)
+  activation: "silu"  # silu | relu
+
+  # 2D Time-Frequency Stem: [B, 1, 80, T] -> [B, 192, 1, T/4]
+  stem:
+    conv_channels: 32
+    out_dim: 192
+
+  # 2-Scale (25Hz -> 12.5Hz -> 25Hz) Stateful Gated-Branchformer
+  stages:
+    stage1:
+      num_blocks: 3
+      dim: 192
+      ffn_dim: 576
+      local_kernel: 9
+      context_kernel: 7
+      context_dilation: 2
+      merge_kernel: 3
+      se_reduction: 4
+      ema_alpha: 0.15
+    stage2:
+      num_blocks: 5
+      dim: 256
+      ffn_dim: 768
+      local_kernel: 9
+      context_kernel: 7
+      context_dilation: 2
+      merge_kernel: 3
+      se_reduction: 4
+      ema_alpha: 0.25
+    stage3:
+      num_blocks: 3
+      dim: 192
+      ffn_dim: 576
+      local_kernel: 9
+      context_kernel: 7
+      context_dilation: 2
+      merge_kernel: 3
+      se_reduction: 4
+      ema_alpha: 0.15
+
+  # Self-Conditioned CTC auxiliary branches (end of Stage 1 & mid Stage 2)
+  sc_ctc:
+    enabled: true
+    stage2_after_block: 2  # 0-indexed: after 3rd block of stage2
+
+  dropout: 0.1
+
+streaming:
+  sample_rate: 16000
+  win_length: 400      # 25ms
+  hop_length: 160      # 10ms
+  n_fft: 512
+  f_min: 40.0
+  f_max: 7600.0
+  norm_type: "global_cmvn"  # global_cmvn | pcen
+  # 100Hz frames: left_overlap=3 (stem valid conv) + stride=16 (160ms) + lookahead=8 (80ms) = 27
+  stem_left_overlap: 3
+  stride_frames_100hz: 16
+  lookahead_frames_100hz: 8
+  # At 25Hz: stride=4 frames (160ms), lookahead=2 frames (80ms) -> 6 frames
+  # At 12.5Hz: stride=2 frames (160ms), lookahead=1 frame (80ms) -> 3 frames

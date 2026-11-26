@@ -1,0 +1,74 @@
+teacher:
+  model_id: "vinai/PhoWhisper-large"
+  encoder_dim: 1280
+  encoder_layers: 32
+  feature_layers: [16, 32]  # 1-indexed encoder layers for Cosine Feature KD
+  dtype: "bfloat16"
+  dynamic_length_bucketing: true
+  max_audio_sec: 20.0
+
+pseudo_label:
+  backend: "transformers"  # transformers | faster-whisper
+  batch_size: 8
+  language: "vi"
+  shard_size: 2000
+  # Anti-hallucination thresholds
+  max_compression_ratio: 2.4
+  max_no_speech_prob: 0.6
+  min_avg_logprob: -0.7
+  min_syllables_per_sec: 1.0
+  max_syllables_per_sec: 9.0
+
+bridge:
+  hidden_dim: 512
+  num_adapter_blocks: 2
+  epochs: 4
+  batch_max_seconds: 280.0
+  lr: 1.0e-3
+  weight_decay: 1.0e-2
+  warmup_steps: 1000
+  grad_clip: 5.0
+
+distill:
+  mode: "online"  # online | cached_topk
+  topk_k: 8
+  epochs: 30
+  batch_max_seconds: 280.0
+  lr: 8.0e-4
+  min_lr: 1.0e-5
+  weight_decay: 1.0e-2
+  warmup_steps: 2000
+  grad_clip: 5.0
+  ema_decay: 0.999
+  # Loss weights
+  lambda_ctc: 0.35
+  sc_ctc_weight: 0.30
+  lambda_feat: 0.25
+  lambda_kl: 0.40
+  kl_temperature: 2.0
+  kl_blank_weight: 0.1
+  kl_shift_offsets: [0, 1, 2]  # Delayed-KD shift tolerance (0, +40ms, +80ms)
+  kl_warmup_epochs: 2
+
+qat:
+  epochs: 6
+  batch_max_seconds: 280.0
+  lr: 8.0e-5
+  lambda_ctc: 0.20
+  lambda_feat: 0.15
+  lambda_kl: 0.65
+  weight_bits: 8
+  act_bits: 8
+  keep_first_last_high_precision: true
+
+augmentation:
+  speed_perturb: [0.9, 1.0, 1.1]
+  gain_db_range: [-15.0, 15.0]
+  noise_prob: 0.6
+  snr_db_range: [0.0, 20.0]
+  reverb_prob: 0.3
+  spec_augment:
+    freq_mask_param: 15
+    num_freq_masks: 2
+    time_mask_param: 20
+    num_time_masks: 2

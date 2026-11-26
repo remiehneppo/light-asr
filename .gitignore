@@ -1,0 +1,28 @@
+# Python / uv
+.venv/
+.venv-rknn/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Artifacts & Data (root-scoped so src/light_asr/data/ is tracked!)
+/data/
+/checkpoints/
+/outputs/
+assets/**/corpus*.txt
+assets/**/*.norm_corpus.txt
+*.onnx
+*.rknn
+*.pt
+*.pth
+*.klm
+*.arpa
+*.wav
+*.flac
+*.npy
+
+# C++ Build
+cpp/build/
+cpp/build-*/

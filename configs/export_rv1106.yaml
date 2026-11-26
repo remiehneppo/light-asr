@@ -1,0 +1,34 @@
+export:
+  opset_version: 13
+  simplify: true
+  verify_atol: 1.0e-4
+
+rknn:
+  target_platform: "rv1106"
+  quantized_dtype: "asymmetric_quantized-8"
+  quantized_method: "channel"
+  quantized_algorithm: "normal"  # normal | mmse | kl_divergence
+  optimization_level: 3
+  hybrid_quantization:
+    enabled: false  # enable if accuracy_analysis cosine < 0.985
+    int16_layers_hint:
+      - "stem.conv1"
+      - "head"
+  calibration_samples: 200
+
+decoding:
+  beam_width: 14
+  top_m_tokens: 8
+  beam_threshold: 7.0
+  blank_skip_prob: 0.98
+  blank_bias: -0.3
+  lm_weight: 0.45
+  word_insertion_bonus: 0.2
+  oov_penalty: -2.5
+  hotword_bonus: 2.0
+  local_agreement_n: 2
+  endpointing:
+    rule1_silence_sec: 1.3
+    rule2_silence_sec: 0.55
+    rule2_blank_frames: 15
+    rule3_max_utterance_sec: 18.0
